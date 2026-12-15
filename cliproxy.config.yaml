@@ -1,0 +1,8 @@
+config-version: 8
+server:
+  host: ""
+  port: 8317
+access:
+  api-keys: []
+oauth:
+  auth-dir: /root/.cli-proxy-api
