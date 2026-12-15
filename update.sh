@@ -238,7 +238,6 @@ update_docker(){
   info "Building the panel and the sandbox images from this checkout…"
   "${COMPOSE_CMD[@]}" build artex artex-runner
   "${COMPOSE_CMD[@]}" --profile build-only build artex-worker artex-egress-proxy
-  if [ "${ARTEX_LOCAL_CLIPROXY:-0}" = 1 ]; then local_cliproxy_build_worker; fi
   info "Recreating artex and artex-runner (schema migrates automatically on restart)…"
   "${COMPOSE_CMD[@]}" up -d artex artex-runner
   ok "Update complete → http://localhost:8787"
