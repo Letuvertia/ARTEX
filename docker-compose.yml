@@ -54,7 +54,7 @@ services:
     networks:
       - default
       - runner-net
-      - cliproxy
+      - cliproxy-net
       # Traffic capture in sandbox mode: the chained task egress proxies reach
       # the recording proxy (:8788) here, on an internal network of its own.
       # The panel stays off egress-net, where every task proxy and any
@@ -215,8 +215,8 @@ services:
     profiles: ["build-only"]
 
 networks:
-  cliproxy:
-    name: ${ARTEX_CLIPROXY_NETWORK:-artex-cliproxy-local}
+  cliproxy-net:
+    name: ${ARTEX_CLIPROXY_NETWORK:-cliproxy-net-local}
     external: ${ARTEX_CLIPROXY_NETWORK_EXTERNAL:-false}
   runner-net:
     internal: true
