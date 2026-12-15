@@ -321,9 +321,14 @@ install_docker(){
   stamp_version
   ensure_runner_token
   persist_docker_sock
+  if [ "${ARTEX_LOCAL_CLIPROXY:-0}" = 1 ]; then
+    source scripts/local-cli-proxy.sh
+    local_cliproxy_setup
+  fi
   info "building the panel and the sandbox images from this checkout..."
   "${COMPOSE_CMD[@]}" build artex artex-runner
   "${COMPOSE_CMD[@]}" --profile build-only build artex-worker artex-egress-proxy
+  if [ "${ARTEX_LOCAL_CLIPROXY:-0}" = 1 ]; then local_cliproxy_build_worker; fi
   info "starting..."
   "${COMPOSE_CMD[@]}" up -d
   ok "started → http://localhost:8787"
