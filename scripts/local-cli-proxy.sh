@@ -33,9 +33,10 @@ PY
   export ARTEX_LLM_MODEL="${ARTEX_LLM_MODEL:-gpt-6.1-terra}"
   export ARTEX_LLM_BASE_URL="http://${proxy_container}:8317/v1"
   export ARTEX_LLM_PRIVATE_ENDPOINTS="${proxy_container}:8317"
+  export ARTEX_LLM_NETWORK=artex_llm
+  export ARTEX_LLM_NETWORK_EXTERNAL=true
   docker network inspect artex_llm >/dev/null 2>&1 || docker network create artex_llm >/dev/null
   if [ "$(docker inspect -f '{{if index .NetworkSettings.Networks "artex_llm"}}yes{{end}}' "$proxy_container")" != yes ]; then
     docker network connect artex_llm "$proxy_container"
   fi
-  COMPOSE_CMD+=(-f docker-compose.yml -f docker-compose.local-deploy.yml)
 }

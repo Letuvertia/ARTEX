@@ -1,9 +1,0 @@
-services:
-  artex:
-    networks:
-      - local-llm
-
-networks:
-  local-llm:
-    external: true
-    name: artex_llm

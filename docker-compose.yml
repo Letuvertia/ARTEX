@@ -54,6 +54,7 @@ services:
     networks:
       - default
       - runner-net
+      - local-llm
       # Traffic capture in sandbox mode: the chained task egress proxies reach
       # the recording proxy (:8788) here, on an internal network of its own.
       # The panel stays off egress-net, where every task proxy and any
@@ -214,6 +215,9 @@ services:
     profiles: ["build-only"]
 
 networks:
+  local-llm:
+    name: ${ARTEX_LLM_NETWORK:-artex-local-llm}
+    external: ${ARTEX_LLM_NETWORK_EXTERNAL:-false}
   runner-net:
     internal: true
   egress-net:
