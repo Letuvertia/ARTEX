@@ -10,11 +10,12 @@ x-logging: &default-logging
 services:
   cliproxy:
     image: eceasy/cli-proxy-api:v8.1.27
-    profiles: ["local-cliproxy"]
     networks:
       - cliproxy-net
+    configs:
+      - source: cliproxy-config
+        target: /CLIProxyAPI/config.yaml
     volumes:
-      - ./cliproxy.config.yaml:/CLIProxyAPI/config.yaml:ro
       - ${CLI_PROXY_AUTH_DIR:-${HOME}/CLIProxyAPI/auths}:/root/.cli-proxy-api
     restart: unless-stopped
 
@@ -61,6 +62,8 @@ services:
         condition: service_healthy
       artex-runner:
         condition: service_healthy
+      cliproxy:
+        condition: service_started
     networks:
       - default
       - runner-net
@@ -81,13 +84,13 @@ services:
       ARTEX_PG_DBNAME: ${POSTGRES_DB:-artex}
       ARTEX_PG_SSLMODE: disable
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      ARTEX_LLM_PROVIDER: ${ARTEX_LLM_PROVIDER:-}
-      ARTEX_LLM_MODEL: ${ARTEX_LLM_MODEL:-}
-      ARTEX_LLM_BASE_URL: ${ARTEX_LLM_BASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-unused}
+      ARTEX_LLM_PROVIDER: ${ARTEX_LLM_PROVIDER:-openai}
+      ARTEX_LLM_MODEL: ${ARTEX_LLM_MODEL:-gpt-6.1-terra}
+      ARTEX_LLM_BASE_URL: ${ARTEX_LLM_BASE_URL:-http://cliproxy:8317/v1}
       ARTEX_LLM_PROXY: ${ARTEX_LLM_PROXY:-}
       # Exact host:port list the model-list fetch may reach on private addresses (e.g. host.docker.internal:11434 for Ollama).
-      ARTEX_LLM_PRIVATE_ENDPOINTS: ${ARTEX_LLM_PRIVATE_ENDPOINTS:-}
+      ARTEX_LLM_PRIVATE_ENDPOINTS: ${ARTEX_LLM_PRIVATE_ENDPOINTS:-cliproxy:8317}
       ARTEX_NOTIFY_PRIVATE_ENDPOINTS: ${ARTEX_NOTIFY_PRIVATE_ENDPOINTS:-}
       ARTEX_ADB_ENDPOINTS: ${ARTEX_ADB_ENDPOINTS:-}
       ARTEX_JWT_KEY_DIR: /app/keys
@@ -235,8 +238,19 @@ networks:
     driver: bridge
     internal: true
   cliproxy-net:
-    name: ${ARTEX_CLIPROXY_NETWORK:-cliproxy-net-local}
-    external: ${ARTEX_CLIPROXY_NETWORK_EXTERNAL:-false}
+    name: cliproxy-net
+
+configs:
+  cliproxy-config:
+    content: |
+      config-version: 8
+      server:
+        host: ""
+        port: 8317
+      access:
+        api-keys: []
+      oauth:
+        auth-dir: /root/.cli-proxy-api
 
 volumes:
   pgdata:

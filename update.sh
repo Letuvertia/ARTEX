@@ -227,10 +227,6 @@ update_docker(){
   normalize_env
   ensure_runner_token
   persist_docker_sock
-  if [ "${ARTEX_LOCAL_CLIPROXY:-0}" = 1 ]; then
-    source scripts/local-cli-proxy.sh
-    local_cliproxy_setup
-  fi
   # Touch only artex and artex-runner: postgres is pinned to 16-alpine and does not
   # need upgrading along (pulling it wastes bandwidth, and a major version bump
   # risks compatibility). The worker and proxy images are built locally because the
