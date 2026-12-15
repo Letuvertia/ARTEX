@@ -9,6 +9,9 @@ local_cliproxy_setup() {
   fi
   # OPENAI_API_KEY comes from .env, or can be overridden via CLI_PROXY_API_KEY.
   if [ -n "${CLI_PROXY_API_KEY:-}" ]; then export OPENAI_API_KEY="$CLI_PROXY_API_KEY"; fi
+  if ! "${COMPOSE_CMD[@]}" config --format json | python3 -c 'import json,sys; sys.exit(not json.load(sys.stdin)["services"]["artex"]["environment"].get("OPENAI_API_KEY"))'; then
+    die "Set OPENAI_API_KEY in .env to a client key from CLIProxyAPI access.api-keys (or set CLI_PROXY_API_KEY)"
+  fi
   export ARTEX_LLM_PROVIDER=openai
   export ARTEX_LLM_MODEL="${ARTEX_LLM_MODEL:-gpt-6.1-terra}"
   export ARTEX_LLM_BASE_URL="http://${proxy}:8317/v1"
