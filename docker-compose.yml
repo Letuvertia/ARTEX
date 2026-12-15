@@ -8,6 +8,17 @@ x-logging: &default-logging
     max-file: "3"
 
 services:
+  cliproxy:
+    image: eceasy/cli-proxy-api:v8.1.27
+    networks:
+      - cliproxy-net
+    configs:
+      - source: cliproxy-config
+        target: /CLIProxyAPI/config.yaml
+    volumes:
+      - ${HOME}/CLIProxyAPI/auths:/root/.cli-proxy-api
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     environment:
@@ -51,9 +62,12 @@ services:
         condition: service_healthy
       artex-runner:
         condition: service_healthy
+      cliproxy:
+        condition: service_started
     networks:
       - default
       - runner-net
+      - cliproxy-net
       # Traffic capture in sandbox mode: the chained task egress proxies reach
       # the recording proxy (:8788) here, on an internal network of its own.
       # The panel stays off egress-net, where every task proxy and any
@@ -223,6 +237,20 @@ networks:
     name: ${ARTEX_CAPTURE_NET:-capture-net}
     driver: bridge
     internal: true
+  cliproxy-net:
+    name: cliproxy-net
+
+configs:
+  cliproxy-config:
+    content: |
+      config-version: 8
+      server:
+        host: ""
+        port: 8317
+      access:
+        api-keys: []
+      oauth:
+        auth-dir: /root/.cli-proxy-api
 
 volumes:
   pgdata:
