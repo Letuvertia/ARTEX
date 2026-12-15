@@ -215,9 +215,6 @@ services:
     profiles: ["build-only"]
 
 networks:
-  cliproxy-net:
-    name: ${ARTEX_CLIPROXY_NETWORK:-cliproxy-net-local}
-    external: ${ARTEX_CLIPROXY_NETWORK_EXTERNAL:-false}
   runner-net:
     internal: true
   egress-net:
@@ -227,6 +224,9 @@ networks:
     name: ${ARTEX_CAPTURE_NET:-capture-net}
     driver: bridge
     internal: true
+  cliproxy-net:
+    name: ${ARTEX_CLIPROXY_NETWORK:-cliproxy-net-local}
+    external: ${ARTEX_CLIPROXY_NETWORK_EXTERNAL:-false}
 
 volumes:
   pgdata:
